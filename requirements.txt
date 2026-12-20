@@ -1,0 +1,2 @@
+# ErrPlain uses only Python 3.9+ standard library modules — zero third-party packages required!
+# Optional: Python 3.10+ recommended for best developer experience.

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ErrPlain translates cryptic programming, browser, HTTP, Git, SQL, and system error messages into plain English with step-by-step fixes." />
+  <title>ErrPlain — Error Message Translator</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#translator" data-nav="translator">
+        <img src="/favicon.svg" alt="" class="brand-icon" width="34" height="34" />
+        <div class="brand-text">
+          <span class="brand-name">ErrPlain</span>
+          <span class="brand-sub">Error Message Translator</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button class="nav-tab active" data-tab="translator" type="button">
+          Translator
+        </button>
+        <button class="nav-tab" data-tab="dictionary" type="button">
+          Dictionary <span class="tab-count" id="dict-count">–</span>
+        </button>
+        <button class="nav-tab" data-tab="history" type="button">
+          History <span class="tab-count" id="history-count">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="status-pill" id="engine-status" title="Translation engine status">
+          <span class="status-dot"></span>
+          <span id="engine-status-text">Checking...</span>
+        </span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light theme" title="Toggle theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Intro -->
+    <section class="hero" id="hero-banner">
+      <div class="hero-badge">Instant · Plain English · Step-by-Step Fixes</div>
+      <h1>Stop staring at cryptic errors.<br /><span class="gradient-text">Understand &amp; fix them in seconds.</span></h1>
+      <p class="hero-subtitle">
+        Paste any stack trace, HTTP code, Git rejection, SQL constraint, or compiler error. Get a human-friendly translation, root cause breakdown, and before/after fix examples.
+      </p>
+    </section>
+
+    <!-- TAB: TRANSLATOR -->
+    <section class="tab-panel active" id="panel-translator" aria-label="Error Translator">
+      <div class="translator-grid">
+        <!-- Input Column -->
+        <div class="card input-card">
+          <div class="card-header">
+            <div>
+              <h2>Paste Your Error Message</h2>
+              <p class="card-hint">Supports JavaScript, Python, HTTP, Git, SQL, Node.js, Java/C, Docker &amp; OS errors</p>
+            </div>
+            <button id="clear-btn" class="ghost-btn" type="button" title="Clear input (Esc)">Clear</button>
+          </div>
+
+          <form id="translate-form" novalidate>
+            <div class="textarea-wrap">
+              <textarea
+                id="error-input"
+                name="error"
+                rows="8"
+                maxlength="10000"
+                spellcheck="false"
+                placeholder="Example: TypeError: Cannot read properties of undefined (reading 'name')&#10;    at renderProfile (src/ProfileCard.jsx:24:31)"
+                aria-label="Error message input"
+              ></textarea>
+              <div class="textarea-footer">
+                <span class="shortcut-hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate</span>
+                <span id="char-counter" class="char-counter">0 / 10,000</span>
+              </div>
+            </div>
+
+            <div id="input-error" class="inline-alert error-alert" role="alert" hidden></div>
+
+            <div class="controls-row">
+              <div class="control-group">
+                <label class="control-label" for="language-select">Category / Language</label>
+                <select id="language-select" class="select-input">
+                  <option value="auto">Auto-detect</option>
+                </select>
+              </div>
+
+              <div class="control-group audience-group">
+                <span class="control-label">Explanation Style</span>
+                <div class="segmented" role="radiogroup" aria-label="Explanation audience">
+                  <button type="button" class="seg-btn active" data-audience="beginner" role="radio" aria-checked="true">Plain English</button>
+                  <button type="button" class="seg-btn" data-audience="developer" role="radio" aria-checked="false">Developer</button>
+                  <button type="button" class="seg-btn" data-audience="tldr" role="radio" aria-checked="false">Quick Fix</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="submit-row">
+              <label class="toggle-check" title="When configured on the server via .env, use AI for unknown errors">
+                <input type="checkbox" id="use-ai-toggle" />
+                <span>AI assist for unknown errors</span>
+              </label>
+
+              <button id="translate-btn" class="primary-btn" type="submit">
+                <span class="btn-label">Translate Error</span>
+                <span class="btn-spinner" aria-hidden="true" hidden></span>
+              </button>
+            </div>
+          </form>
+
+          <div class="samples-section">
+            <div class="samples-header">Try a sample error:</div>
+            <div id="sample-chips" class="chip-list"></div>
+          </div>
+        </div>
+
+        <!-- Output Column -->
+        <div class="card output-card" id="output-card" aria-live="polite">
+          <!-- Empty State -->
+          <div id="output-empty" class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </div>
+            <h3>Ready to translate</h3>
+            <p>Paste an error message on the left or click any sample chip to see a plain-English breakdown, likely causes, and step-by-step fix.</p>
+            <div class="feature-mini-list">
+              <span>&#10003; Auto-detects language &amp; stack frames</span>
+              <span>&#10003; Extracts line numbers, ports &amp; status codes</span>
+              <span>&#10003; Exports clean Markdown notes</span>
+            </div>
+          </div>
+
+          <!-- Result View -->
+          <div id="output-result" hidden>
+            <div class="result-topbar">
+              <div class="badge-row">
+                <span class="badge category-badge" id="res-category"></span>
+                <span class="badge type-badge" id="res-type"></span>
+                <span class="badge severity-badge" id="res-severity"></span>
+                <span class="badge confidence-badge" id="res-confidence"></span>
+              </div>
+              <div class="result-actions">
+                <button id="bookmark-btn" class="icon-action-btn" type="button" title="Save to bookmarks">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                  </svg>
+                  <span id="bookmark-label">Save</span>
+                </button>
+                <button id="copy-md-btn" class="icon-action-btn" type="button" title="Copy formatted Markdown summary">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                  <span>Copy MD</span>
+                </button>
+              </div>
+            </div>
+
+            <h2 id="res-title" class="result-title"></h2>
+
+            <div id="res-notice" class="inline-alert info-alert" hidden></div>
+
+            <div class="summary-box">
+              <div class="section-eyebrow">In Plain English</div>
+              <p id="res-summary" class="summary-text"></p>
+            </div>
+
+            <!-- Extracted Context Chips -->
+            <div id="res-chips-wrap" class="result-section" hidden>
+              <div class="section-eyebrow">Extracted Details</div>
+              <div id="res-chips" class="context-chips"></div>
+            </div>
+
+            <!-- Explanation -->
+            <div class="result-section">
+              <div class="section-eyebrow">What Actually Happened</div>
+              <p id="res-explanation" class="body-text"></p>
+            </div>
+
+            <!-- Stack Trace Breakdown -->
+            <div id="res-stack-wrap" class="result-section" hidden>
+              <div class="section-eyebrow">Parsed Stack Trace</div>
+              <div id="res-stack" class="stack-list"></div>
+            </div>
+
+            <!-- Two-column Causes & Steps -->
+            <div class="split-sections">
+              <div class="result-section">
+                <div class="section-eyebrow">Common Causes</div>
+                <ul id="res-causes" class="clean-list"></ul>
+              </div>
+              <div class="result-section">
+                <div class="section-eyebrow">How to Fix It</div>
+                <ol id="res-steps" class="clean-steps"></ol>
+              </div>
+            </div>
+
+            <!-- Before / After Code Example -->
+            <div id="res-example-wrap" class="result-section" hidden>
+              <div class="section-eyebrow">Before &amp; After Example</div>
+              <div class="code-compare">
+                <div class="code-panel before">
+                  <div class="code-panel-head">
+                    <span>Before (Problem)</span>
+                    <button type="button" class="mini-copy" data-copy-target="res-before">Copy</button>
+                  </div>
+                  <pre><code id="res-before"></code></pre>
+                </div>
+                <div class="code-panel after">
+                  <div class="code-panel-head">
+                    <span>After (Fix)</span>
+                    <button type="button" class="mini-copy" data-copy-target="res-after">Copy</button>
+                  </div>
+                  <pre><code id="res-after"></code></pre>
+                </div>
+              </div>
+              <p id="res-example-caption" class="example-caption"></p>
+            </div>
+
+            <!-- Pro Tip & Search Query -->
+            <div class="tip-box" id="res-tip-wrap" hidden>
+              <strong>Pro tip:</strong> <span id="res-tip"></span>
+            </div>
+
+            <div class="docs-row" id="res-docs-wrap" hidden>
+              <span class="docs-label">Suggested search:</span>
+              <code id="res-docs-query" class="docs-query"></code>
+              <button type="button" class="ghost-btn small" id="copy-query-btn">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: DICTIONARY -->
+    <section class="tab-panel" id="panel-dictionary" aria-label="Error Dictionary">
+      <div class="card dict-header-card">
+        <div class="dict-top">
+          <div>
+            <h2>Built-in Error Dictionary</h2>
+            <p class="card-hint">Browse, search, and click any error pattern to open a full translation.</p>
+          </div>
+          <span class="badge type-badge" id="dict-showing-count">0 errors</span>
+        </div>
+        <div class="dict-filters">
+          <input type="search" id="dict-search" class="text-input" placeholder="Search errors (e.g., CORS, 404, KeyError, merge conflict)..." aria-label="Search error dictionary" />
+          <select id="dict-category" class="select-input" aria-label="Filter by category">
+            <option value="all">All categories</option>
+          </select>
+          <select id="dict-severity" class="select-input" aria-label="Filter by severity">
+            <option value="all">All severities</option>
+            <option value="critical">Critical</option>
+            <option value="error">Error</option>
+            <option value="warning">Warning</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dict-grid" class="dict-grid"></div>
+      <div id="dict-empty" class="card empty-inline" hidden>
+        No matching errors found. Try clearing filters or pasting your custom error in the Translator tab.
+      </div>
+    </section>
+
+    <!-- TAB: HISTORY -->
+    <section class="tab-panel" id="panel-history" aria-label="Translation History">
+      <div class="card dict-header-card">
+        <div class="dict-top">
+          <div>
+            <h2>History &amp; Bookmarks</h2>
+            <p class="card-hint">Saved locally in your browser. Click any item to revisit its translation.</p>
+          </div>
+          <div class="history-actions">
+            <label class="toggle-check">
+              <input type="checkbox" id="filter-saved-only" />
+              <span>Bookmarks only</span>
+            </label>
+            <button id="export-history-btn" class="ghost-btn small" type="button">Export JSON</button>
+            <button id="clear-history-btn" class="ghost-btn small danger" type="button">Clear All</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="card empty-inline" hidden>
+        No translations saved yet. Translate an error message to build your personal debugging log.
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>ErrPlain</strong> — Error Message Translator</span>
+      <span class="footer-note">Offline-ready rule engine · Optional server-side AI via environment variables · No data leaves your browser unless AI assist is enabled</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
